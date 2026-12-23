@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cora AI Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="flagship-visual.css">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+    <div id="jarvis-container">
+        <div id="top-bar">
+            <div id="logo">Cora</div>
+            <div id="system-status">
+                <span id="status-light"></span>
+                <span id="status-display">STANDBY</span>
+            </div>
+            <div id="top-controls">
+                <button id="dashboard-btn" class="material-symbols-outlined" title="Dashboard">query_stats</button>
+                <button id="whiteboard-btn" class="material-symbols-outlined" title="Whiteboard">draw</button>
+                <button id="frequency-btn" class="material-symbols-outlined" title="Frequency Generator">signal_cellular_alt</button>
+                <button id="weather-btn" class="material-symbols-outlined" title="Weather Map">thermostat</button>
+                <button id="globe-btn" class="material-symbols-outlined" title="3D Globe">language</button>
+                <button id="calendar-btn" class="material-symbols-outlined" title="Super Calendar">calendar_month</button>
+                <button id="pdf-upload-btn" class="material-symbols-outlined" title="Upload PDF">upload_file</button>
+                <button id="settings-btn" class="material-symbols-outlined" title="Settings">settings</button>
+            </div>
+        </div>
+        <div id="dashboard-panel" class="hidden">
+            <h2>SYSTEM DASHBOARD</h2>
+            <button id="dashboard-close-btn" class="material-symbols-outlined">close</button>
+            <div class="dashboard-section">
+                <h3>STATUS</h3>
+                <p id="status-display-panel">Inactive</p>
+            </div>
+            <div class="dashboard-section">
+                <h3>LAST ACTION</h3>
+                <pre id="action-display">{}</pre>
+            </div>
+            <div class="dashboard-section">
+                <h3>CONVERSATION LOG</h3>
+                <div id="log-display"></div>
+            </div>
+            <div class="dashboard-section">
+                <h3>MEMORY</h3>
+                <div id="memory-display"></div>
+            </div>
+            <div class="dashboard-section">
+                <h3>SYSTEM ANALYTICS</h3>
+                <div id="analytics-display">
+                    <div class="analytic-item">
+                        <span>Cognitive Core</span>
+                        <div class="bar-container">
+                            <div id="cog-core-bar" class="bar"></div>
+                        </div>
+                    </div>
+                    <div class="analytic-item">
+                        <span>Sensory Input</span>
+                        <div class="bar-container">
+                            <div id="sensory-bar" class="bar"></div>
+                        </div>
+                    </div>
+                    <div class="analytic-item">
+                        <span>Quantum Bus</span>
+                        <div class="bar-container">
+                            <div id="bus-bar" class="bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="weather-panel" class="hidden">
+            <div id="weather-header">
+                <h2>WEATHER MAP</h2>
+                <div id="weather-search-container">
+                    <input type="text" id="weather-search-input" placeholder="Enter a city or location...">
+                    <button id="weather-search-btn" class="material-symbols-outlined">search</button>
+                </div>
+                <button id="weather-close-btn" class="material-symbols-outlined">close</button>
+            </div>
+            <div id="weather-map-container">
+                <iframe id="weather-map-frame" src="about:blank" allowfullscreen></iframe>
+                <div id="weather-loader" class="hidden"></div>
+                <div id="weather-initial-prompt">
+                    <span class="material-symbols-outlined">travel_explore</span>
+                    <p>Search for a location to view the weather map.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="frequency-panel" class="hidden">
+            <h2>FREQUENCY GENERATOR</h2>
+            <div id="frequency-controls">
+                <div class="control-group">
+                    <label for="freq-slider">Frequency: <span id="freq-value">440</span> Hz</label>
+                    <input type="range" id="freq-slider" min="20" max="20000" step="1" value="440">
+                </div>
+                <div class="control-group">
+                    <label for="wave-type">Waveform</label>
+                    <select id="wave-type">
+                        <option value="sine">Sine</option>
+                        <option value="square">Square</option>
+                        <option value="sawtooth">Sawtooth</option>
+                        <option value="triangle">Triangle</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="gain-slider">Gain: <span id="gain-value">0.1</span></label>
+                    <input type="range" id="gain-slider" min="0" max="1" step="0.01" value="0.1">
+                </div>
+                <button id="play-freq-btn">PLAY</button>
+            </div>
+            <canvas id="frequency-canvas"></canvas>
+            <button id="frequency-close-btn" class="material-symbols-outlined">close</button>
+        </div>
+
+        <video id="video-feed" autoplay playsinline style="display: none;"></video>
+        <canvas id="capture-canvas" style="display: none;"></canvas>
+        <input type="file" id="pdf-upload-input" accept="application/pdf" style="display: none;">
+
+        <div id="terminal-panel" class="hidden">
+            <div id="terminal-header">
+                <h3 id="terminal-title">DATA STREAM</h3>
+                <div id="terminal-controls">
+                    <button id="terminal-copy-btn" class="material-symbols-outlined" title="Copy Content">content_copy</button>
+                    <button id="terminal-close-btn" class="material-symbols-outlined">close</button>
+                </div>
+            </div>
+            <div id="terminal-output"></div>
+        </div>
+
+        <div id="main-interface">
+            <div id="ui-visualizer">
+                <div class="circle c1"></div>
+                <div class="circle c2"></div>
+                <div class="circle c3"></div>
+                <div class="circle c4"></div>
+            </div>
+            <div id="display">
+                <p id="output-text">Initializing Systems...</p>
+                <div id="sub-output-container"></div>
+                <p id="user-input-text"></p>
+            </div>
+            <button id="start-btn">TAP TO ACTIVATE</button>
+            <div id="hint">Ask me anything. Try "what do you see?" or say "goodbye" to end.</div>
+            <!-- Local GitHub-prep addition 2026-12-21: text fallback so Cora
+                 is usable without mic/camera. Remove to restore original. -->
+            <form id="text-fallback-form">
+                <label class="sr-only" for="text-fallback-input">Type a command for Cora</label>
+                <input id="text-fallback-input" type="text" autocomplete="off"
+                       placeholder="Or type a command…">
+                <button id="text-fallback-btn" type="submit">ASK</button>
+            </form>
+        </div>
+
+        <div id="settings-panel" class="hidden">
+            <h3>VOICE PERSONA</h3>
+            <select id="voice-select">
+                <option value="butler">Butler (Formal, British)</option>
+                <option value="agent">Agent (Professional, Clear)</option>
+                <option value="professional">Professional (Business)</option>
+                <option value="warm">Warm (Friendly, Caring)</option>
+                <option value="technical">Technical (Precise, Direct)</option>
+                <option value="rogue">Rogue (Mysterious, Accented)</option>
+            </select>
+            <button class="voice-preview-btn" id="voice-preview-btn">Preview Voice</button>
+            
+            <div class="voice-quality-section">
+                <h4>VOICE QUALITY</h4>
+                <div class="quality-control">
+                    <label>Speed:</label>
+                    <input type="range" id="voice-rate" min="0.5" max="1.5" step="0.1" value="0.9">
+                </div>
+                <div class="quality-control">
+                    <label>Pitch:</label>
+                    <input type="range" id="voice-pitch" min="0.5" max="2" step="0.1" value="1">
+                </div>
+                <div class="quality-control">
+                    <label>Volume:</label>
+                    <input type="range" id="voice-volume" min="0.1" max="1" step="0.1" value="0.9">
+                </div>
+            </div>
+            
+            <button id="settings-close-btn" class="material-symbols-outlined">close</button>
+        </div>
+
+        <div id="browser-container" class="hidden">
+            <div id="browser-header">
+                <div id="browser-controls">
+                    <button id="back-browser-btn" class="material-symbols-outlined" title="Back">arrow_back</button>
+                    <button id="forward-browser-btn" class="material-symbols-outlined" title="Forward">arrow_forward</button>
+                    <button id="refresh-browser-btn" class="material-symbols-outlined" title="Refresh">refresh</button>
+                    <button id="view-toggle-btn" class="material-symbols-outlined" title="Toggle View">fullscreen</button>
+                </div>
+                <input type="text" id="address-bar" placeholder="https://...">
+                <button id="browser-close-btn" class="material-symbols-outlined">close</button>
+            </div>
+            <div id="browser-content">
+                <iframe id="browser-frame" src="" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-same-origin allow-scripts allow-top-navigation"></iframe>
+                <div id="browser-blocker" class="hidden">
+                    <span class="material-symbols-outlined">security</span>
+                    <p>This site's security policy prevents it from being loaded here.</p>
+                    <div id="browser-blocker-actions">
+                        <button id="open-new-tab-btn">Open in New Tab</button>
+                        <button id="search-blocked-content-btn">Search for this content</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="whiteboard-panel" class="hidden">
+            <div id="whiteboard-header">
+                <h2>WHITEBOARD</h2>
+                <button id="whiteboard-close-btn" class="material-symbols-outlined">close</button>
+            </div>
+            <div id="whiteboard-toolbar">
+                <input type="color" id="whiteboard-color" value="#00ffff" title="Brush Color">
+                <input type="range" id="whiteboard-brush-size" min="1" max="50" value="5" title="Brush Size">
+                <button id="whiteboard-eraser-btn" class="material-symbols-outlined" title="Eraser">ink_eraser</button>
+                <button id="whiteboard-clear-btn" class="material-symbols-outlined" title="Clear Canvas">delete_forever</button>
+                <div class="toolbar-divider"></div>
+                <button id="whiteboard-upload-btn" class="material-symbols-outlined" title="Upload Image">add_photo_alternate</button>
+                <button id="whiteboard-analyze-btn" class="material-symbols-outlined" title="Analyze">auto_awesome</button>
+            </div>
+            <input type="file" id="whiteboard-upload-input" accept="image/*" style="display: none;">
+            <div id="whiteboard-main-content">
+                <canvas id="whiteboard-canvas"></canvas>
+                <div id="whiteboard-analysis-panel" class="hidden">
+                    <h3>ANALYSIS</h3>
+                    <div id="analysis-content">
+                        <p>Draw something or upload an image, then click the analyze button.</p>
+                    </div>
+                    <div id="analysis-loader" class="hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="image-viewer" class="hidden">
+            <div id="image-viewer-content">
+                <p id="image-prompt-display"></p>
+                <div id="image-wrapper">
+                    <div id="image-loader" class="hidden"></div>
+                    <img id="generated-image" src="" alt="Generated Image">
+                </div>
+                <button id="image-viewer-close-btn" class="material-symbols-outlined">close</button>
+            </div>
+        </div>
+
+        <div id="pdf-panel" class="hidden">
+            <div id="pdf-header">
+                <h2 id="pdf-panel-title">DOCUMENT ANALYSIS</h2>
+                <button id="pdf-close-btn" class="material-symbols-outlined">close</button>
+            </div>
+
+            <div id="pdf-content-wrapper">
+                <div id="pdf-initial-state">
+                    <p>No document loaded into active memory.</p>
+                    <button id="pdf-upload-trigger-btn">
+                        <span class="material-symbols-outlined">upload_file</span>
+                        LOAD DOCUMENT
+                    </button>
+                </div>
+
+                <div id="pdf-upload-progress-container" class="hidden">
+                    <p id="pdf-filename"></p>
+                    <div class="progress-bar-container">
+                        <div id="pdf-progress-bar"></div>
+                    </div>
+                    <p id="pdf-progress-text"></p>
+                </div>
+                <div id="pdf-summary-container" class="hidden">
+                     <h3>SUMMARY</h3>
+                     <p id="pdf-summary-title"></p>
+                     <div id="pdf-summary-text"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="globe-panel" class="hidden">
+            <div id="globe-header">
+                <h2>3D GLOBE</h2>
+                <div id="globe-search-container">
+                    <input type="text" id="globe-search-input" placeholder="Enter a location to navigate...">
+                    <button id="globe-search-btn" class="material-symbols-outlined">search</button>
+                </div>
+                <button id="globe-close-btn" class="material-symbols-outlined">close</button>
+            </div>
+            <div id="globe-container">
+                <div id="globe-earth"></div>
+                <div id="globe-loader" class="hidden"></div>
+                <div id="globe-initial-prompt">
+                    <span class="material-symbols-outlined">public</span>
+                    <p>3D interactive globe ready. Search for locations or explore freely.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="calendar-panel" class="hidden">
+            <div id="calendar-header">
+                <h2>SUPER CALENDAR</h2>
+                <div id="calendar-nav">
+                    <button id="calendar-prev-btn" class="material-symbols-outlined">chevron_left</button>
+                    <div id="calendar-month-year"></div>
+                    <button id="calendar-next-btn" class="material-symbols-outlined">chevron_right</button>
+                </div>
+                <div id="calendar-view-controls">
+                    <button id="calendar-month-view" class="active">Month</button>
+                    <button id="calendar-week-view">Week</button>
+                    <button id="calendar-day-view">Day</button>
+                </div>
+                <button id="calendar-close-btn" class="material-symbols-outlined">close</button>
+            </div>
+            <div id="calendar-main">
+                <div id="calendar-grid">
+                    <div class="calendar-weekdays">
+                        <div class="weekday">Sun</div>
+                        <div class="weekday">Mon</div>
+                        <div class="weekday">Tue</div>
+                        <div class="weekday">Wed</div>
+                        <div class="weekday">Thu</div>
+                        <div class="weekday">Fri</div>
+                        <div class="weekday">Sat</div>
+                    </div>
+                    <div id="calendar-dates"></div>
+                </div>
+                <div id="calendar-sidebar">
+                    <div id="calendar-quick-add">
+                        <h3>QUICK ADD EVENT</h3>
+                        <input type="text" id="event-title" placeholder="Event title...">
+                        <input type="datetime-local" id="event-datetime">
+                        <textarea id="event-description" placeholder="Description (optional)..."></textarea>
+                        <button id="add-event-btn">ADD EVENT</button>
+                    </div>
+                    <div id="calendar-events-list">
+                        <h3>TODAY'S EVENTS</h3>
+                        <div id="events-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
+    </script>
+    <script src="https://www.webglearth.com/v2/api.js"></script>
+    <script src="flagship-visual.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
